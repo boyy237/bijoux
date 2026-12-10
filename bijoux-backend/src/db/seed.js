@@ -107,8 +107,8 @@ async function seed() {
     await client.query("BEGIN");
 
     // Admin
-    const adminEmail = process.env.ADMIN_EMAIL || "admin@bijoux.com";
-    const adminPassword = process.env.ADMIN_PASSWORD || "admin237";
+    const adminEmail = process.env.ADMIN_EMAIL ;
+    const adminPassword = process.env.ADMIN_PASSWORD ;
     const adminHash = await bcrypt.hash(adminPassword, 10);
     await client.query(
       `INSERT INTO admins (email, password_hash) VALUES ($1, $2)
