@@ -13,14 +13,12 @@ npm install
 cp .env.example .env   # puis renseigner les valeurs (voir plus bas)
 npm run migrate        # crée les tables
 npm run seed            # crée les catégories, l'admin, les zones de livraison et 27 produits de démo
-npm run dev              # démarre le serveur sur http://localhost:4000
+npm run dev              # démarre le serveur sur http://localhost:4400
 ```
 
-Identifiants admin par défaut (modifiables via `ADMIN_EMAIL` / `ADMIN_PASSWORD`
-dans `.env` avant le premier `npm run seed`) :
-```
-admin@bijoux.pro / admin123
-```
+Utilisez les valeurs `ADMIN_EMAIL` et `ADMIN_PASSWORD` définies dans le fichier
+`.env` du backend. Le script `npm run seed` crée ou met à jour le compte associé
+à ces variables.
 
 ## Variables d'environnement (`.env`)
 
@@ -86,6 +84,10 @@ POST   /api/auth/logout
 GET    /api/auth/session
 
 GET    /api/categories
+POST   /api/categories            (admin : crée une catégorie avec ses sous-catégories)
+DELETE /api/categories/:slug      (admin : supprime aussi les produits de la catégorie)
+DELETE /api/categories/:categorySlug/subcategories/:subcategorySlug
+                                  (admin : supprime la sous-catégorie et ses produits ; une catégorie doit en garder une)
 
 GET    /api/products                (?category=&subcategory=&search=)
 GET    /api/products/:id
@@ -110,7 +112,15 @@ PUT    /api/orders/:id              (admin: statut ; client: annulation)
 
 POST   /api/payments/cinetpay/notify        (webhook CinetPay)
 GET    /api/payments/cinetpay/status/:orderId
+
+POST   /api/visitors              (enregistre un visiteur anonyme par navigateur)
+GET    /api/visitors/stats        (admin : nombre de navigateurs uniques)
 ```
+
+Le compteur utilise un cookie anonyme de première partie et ne stocke pas
+d'adresse IP. Il compte les nouveaux navigateurs après le déploiement et la
+migration ; il ne peut pas retrouver les visites antérieures ni identifier une
+personne réelle.
 
 ## Prochaine étape
 

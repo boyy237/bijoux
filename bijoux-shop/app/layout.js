@@ -3,6 +3,7 @@ import { CartProvider } from "@/context/CartContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PwaRegister from "@/components/PwaRegister";
+import VisitorTracker from "@/components/VisitorTracker";
 
 export const metadata = {
   title: "Bijoux Pro - Bijoux, mode et accessoires de luxe",
@@ -29,6 +30,7 @@ export default function RootLayout({ children }) {
           <Footer />
         </CartProvider>
         <PwaRegister />
+        <VisitorTracker />
       </body>
     </html>
   );

@@ -13,14 +13,24 @@ CREATE TABLE IF NOT EXISTS clients (
   email TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
   phone TEXT,
+  privacy_accepted_at TIMESTAMPTZ,
+  privacy_policy_version TEXT,
   created_at TIMESTAMPTZ DEFAULT now()
 );
+
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS privacy_accepted_at TIMESTAMPTZ;
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS privacy_policy_version TEXT;
 
 CREATE TABLE IF NOT EXISTS categories (
   id SERIAL PRIMARY KEY,
   slug TEXT UNIQUE NOT NULL,
   name TEXT NOT NULL,
   tagline TEXT
+);
+
+CREATE TABLE IF NOT EXISTS site_visitors (
+  visitor_hash CHAR(64) PRIMARY KEY,
+  first_seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS subcategories (

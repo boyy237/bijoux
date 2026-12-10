@@ -13,7 +13,7 @@ Il faut lancer les **deux projets en même temps** (dans deux terminaux) :
 cd bijoux-backend
 npm install
 npm run migrate && npm run seed   # si pas déjà fait
-npm run dev                        # http://localhost:4000
+npm run dev                        # http://localhost:4400
 
 # Terminal 2 : ce frontend
 cd bijoux-shop
@@ -55,3 +55,13 @@ Variable d'environnement à définir en production :
 - `JWT_SECRET` : identique à celui du backend
 
 PWA : `manifest.json` et `sw.js` sont déjà configurés, rien à faire de plus.
+
+L'administrateur peut gérer les catégories depuis le tableau de bord. Le
+nombre de visiteurs uniques par navigateur apparaît aussi dans les statistiques
+du tableau de bord ; ce compteur commence à enregistrer les visites après
+l'installation de cette fonctionnalité et ne représente pas des personnes
+identifiées.
+
+La création d'un compte client demande l'acceptation de la politique de
+confidentialité. Après mise à jour, exécute `npm run migrate` dans le dossier
+`bijoux-backend` pour ajouter les champs de suivi de cette acceptation.

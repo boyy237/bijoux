@@ -28,6 +28,18 @@ export async function getProducts(params = {}) {
   return (data?.products || []).map(normalizeProduct);
 }
 
+export async function getCategories() {
+  const { ok, status, data } = await serverFetch("/api/categories");
+  if (!ok) throw new Error(`Impossible de charger les catégories (HTTP ${status}).`);
+  return data?.categories || [];
+}
+
+export async function getVisitorCount() {
+  const { ok, status, data } = await serverFetch("/api/visitors/stats");
+  if (!ok) throw new Error(`Impossible de charger le nombre de visiteurs (HTTP ${status}).`);
+  return data.visitorsTotal;
+}
+
 export async function getProduct(id) {
   const { ok, data } = await serverFetch(`/api/products/${id}`);
   return ok ? normalizeProduct(data.product) : null;

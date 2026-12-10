@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { getClients, getOrders, getProducts } from "@/lib/serverApi";
+import { getClients, getOrders, getProducts, getVisitorCount } from "@/lib/serverApi";
 import { formatPrice } from "@/lib/format";
 
 export default async function AdminDashboardHome() {
-  const { clients, total: clientsTotal } = await getClients();
-  const orders = await getOrders();
-  const products = await getProducts();
+  const [{ total: clientsTotal }, orders, products, visitorsTotal] = await Promise.all([
+    getClients(),
+    getOrders(),
+    getProducts(),
+    getVisitorCount(),
+  ]);
 
   const revenue = orders
     .filter((o) => o.status !== "annulee")
@@ -29,6 +32,7 @@ export default async function AdminDashboardHome() {
         <StatCard label="Chiffre d'affaires" value={formatPrice(revenue)} href="/admin/commandes" />
         <StatCard label="Produits au catalogue" value={products.length} href="/admin/produits" />
         <StatCard label="Produits en rupture" value={outOfStock} href="/admin/produits" />
+        <StatCard label="Visiteurs uniques (depuis l'activation)" value={visitorsTotal} href="/admin" />
       </div>
 
       <h2 className="recent-title">Dernières commandes</h2>

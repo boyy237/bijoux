@@ -2,30 +2,51 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/categories";
 import { formatPrice } from "@/lib/format";
 import { normalizeProduct } from "@/lib/normalize";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     load();
   }, []);
 
-  function load() {
+  async function load() {
     setLoading(true);
-    fetch("/api/products")
-      .then((r) => r.json())
-      .then((d) => setProducts((d.products || []).map(normalizeProduct)))
-      .finally(() => setLoading(false));
+    setError("");
+    try {
+      const [productsResponse, categoriesResponse] = await Promise.all([
+        fetch("/api/products"),
+        fetch("/api/categories"),
+      ]);
+      const [productsData, categoriesData] = await Promise.all([
+        productsResponse.json(),
+        categoriesResponse.json(),
+      ]);
+      if (!productsResponse.ok) throw new Error(productsData.error || "Impossible de charger les produits.");
+      if (!categoriesResponse.ok) throw new Error(categoriesData.error || "Impossible de charger les catégories.");
+      setProducts((productsData.products || []).map(normalizeProduct));
+      setCategories(categoriesData.categories || []);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleDelete(id, name) {
     if (!confirm(`Supprimer "${name}" ?`)) return;
-    await fetch(`/api/products/${id}`, { method: "DELETE" });
+    const response = await fetch(`/api/products/${id}`, { method: "DELETE" });
+    if (!response.ok) {
+      const data = await response.json();
+      setError(data.error || "Impossible de supprimer le produit.");
+      return;
+    }
     load();
   }
 
@@ -46,7 +67,7 @@ export default function AdminProductsPage() {
 
       <div className="filters">
         <button className={!categoryFilter ? "pill active" : "pill"} onClick={() => setCategoryFilter("")}>Toutes</button>
-        {CATEGORIES.map((cat) => (
+        {categories.map((cat) => (
           <button
             key={cat.slug}
             className={categoryFilter === cat.slug ? "pill active" : "pill"}
@@ -57,6 +78,7 @@ export default function AdminProductsPage() {
         ))}
       </div>
 
+      {error && <p className="error-text" role="alert">{error}</p>}
       {loading ? (
         <p className="empty-state">Chargement...</p>
       ) : filtered.length === 0 ? (
@@ -85,6 +107,7 @@ export default function AdminProductsPage() {
 
       <style>{`
         .page-head { display: flex; justify-content: space-between; align-items: start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .error-text { color: var(--danger); margin-bottom: 14px; }
         .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
         .pill {
           padding: 7px 16px; border-radius: 999px; border: 1.5px solid var(--border);

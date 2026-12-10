@@ -12,6 +12,7 @@ import clientsRoutes from "./routes/clients.js";
 import ordersRoutes from "./routes/orders.js";
 import shippingRoutes from "./routes/shipping.js";
 import paymentsRoutes from "./routes/payments.js";
+import visitorsRoutes from "./routes/visitors.js";
 
 dotenv.config();
 
@@ -38,6 +39,7 @@ app.use("/api/clients", clientsRoutes);
 app.use("/api/orders", ordersRoutes);
 app.use("/api/shipping", shippingRoutes);
 app.use("/api/payments", paymentsRoutes);
+app.use("/api/visitors", visitorsRoutes);
 
 // Gestion d'erreurs générique (ex: fichier trop volumineux via multer)
 app.use((err, req, res, next) => {

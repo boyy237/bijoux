@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProducts } from "@/lib/serverApi";
-import { getCategory } from "@/lib/categories";
+import { getCategories, getProducts } from "@/lib/serverApi";
 import ProductCard from "@/components/ProductCard";
 
-export function generateMetadata({ params }) {
-  const cat = getCategory(params.slug);
+export async function generateMetadata({ params }) {
+  const categories = await getCategories();
+  const cat = categories.find((category) => category.slug === params.slug);
   return { title: cat ? `${cat.name} - Landry express` : "Catégorie" };
 }
 
 export default async function CategoryPage({ params, searchParams }) {
-  const category = getCategory(params.slug);
+  const categories = await getCategories();
+  const category = categories.find((item) => item.slug === params.slug);
   if (!category) notFound();
 
   const activeSub = searchParams?.sub;

@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/categories";
+import { getCategories } from "@/lib/serverApi";
 import { getSession } from "@/lib/session";
 import CartBadge from "./CartBadge";
 import MobileNav from "./MobileNav";
 
-export default function Header() {
+export default async function Header() {
   const session = getSession();
+  const categories = await getCategories();
 
   return (
     <header className="site-header">
@@ -15,7 +16,7 @@ export default function Header() {
         </Link>
 
         <nav className="main-nav">
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <Link key={cat.slug} href={`/categorie/${cat.slug}`}>
               {cat.name}
             </Link>
@@ -41,7 +42,7 @@ export default function Header() {
           <Link href="/panier" className="cart-link">
             🛍️ <CartBadge />
           </Link>
-          <MobileNav categories={CATEGORIES} session={session} />
+          <MobileNav categories={categories} session={session} />
         </div>
       </div>
 

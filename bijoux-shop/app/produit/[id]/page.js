@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProduct, getProducts } from "@/lib/serverApi";
-import { getCategory, getSubcategory } from "@/lib/categories";
+import { getCategories, getProduct, getProducts } from "@/lib/serverApi";
 import { formatPrice } from "@/lib/format";
 import AddToCartControls from "@/components/AddToCartControls";
 import ProductCard from "@/components/ProductCard";
@@ -15,8 +14,9 @@ export default async function ProductPage({ params }) {
   const product = await getProduct(params.id);
   if (!product) notFound();
 
-  const category = getCategory(product.category);
-  const subcategory = getSubcategory(product.category, product.subcategory);
+  const categories = await getCategories();
+  const category = categories.find((item) => item.slug === product.category);
+  const subcategory = category?.subcategories.find((item) => item.slug === product.subcategory);
 
   const sameCategory = await getProducts({ category: product.category });
   const related = sameCategory.filter((p) => p.id !== product.id).slice(0, 4);
@@ -24,7 +24,7 @@ export default async function ProductPage({ params }) {
   return (
     <div className="container section">
       <p className="crumb">
-        <Link href="/">Accueil</Link> / <Link href={`/categorie/${product.category}`}>{category?.name}</Link> / {product.name}
+        <Link href="/">Accueil</Link> / {category && <Link href={`/categorie/${product.category}`}>{category.name}</Link>} / {product.name}
       </p>
 
       <div className="product-detail">

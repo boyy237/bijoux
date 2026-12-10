@@ -2,16 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, getCategory } from "@/lib/categories";
 
-export default function ProductForm({ product }) {
+export default function ProductForm({ product, categories }) {
   const router = useRouter();
   const isEdit = Boolean(product);
 
   const [form, setForm] = useState({
     name: product?.name || "",
-    category: product?.category || CATEGORIES[0].slug,
-    subcategory: product?.subcategory || CATEGORIES[0].subcategories[0].slug,
+    category: product?.category || categories[0]?.slug || "",
+    subcategory: product?.subcategory || categories[0]?.subcategories[0]?.slug || "",
     price: product?.price ?? "",
     description: product?.description || "",
     inStock: product?.inStock ?? true,
@@ -22,15 +21,22 @@ export default function ProductForm({ product }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const subcategories = useMemo(() => getCategory(form.category)?.subcategories || [], [form.category]);
+  const subcategories = useMemo(
+    () => categories.find((category) => category.slug === form.category)?.subcategories || [],
+    [categories, form.category]
+  );
 
   function update(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
   function handleCategoryChange(catSlug) {
-    const cat = getCategory(catSlug);
-    setForm((f) => ({ ...f, category: catSlug, subcategory: cat.subcategories[0].slug }));
+    const category = categories.find((item) => item.slug === catSlug);
+    setForm((f) => ({
+      ...f,
+      category: catSlug,
+      subcategory: category?.subcategories[0]?.slug || "",
+    }));
   }
 
   async function handleImageChange(e) {
@@ -120,7 +126,7 @@ export default function ProductForm({ product }) {
         <div className="field">
           <label>Catégorie</label>
           <select value={form.category} onChange={(e) => handleCategoryChange(e.target.value)}>
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <option key={cat.slug} value={cat.slug}>{cat.name}</option>
             ))}
           </select>

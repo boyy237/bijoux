@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/categories";
+import { getCategories } from "@/lib/serverApi";
 
-export default function Footer() {
+export default async function Footer() {
+  const categories = await getCategories();
+
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
@@ -13,7 +15,7 @@ export default function Footer() {
         </div>
         <div>
           <p className="footer-title">Catégories</p>
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <Link key={cat.slug} href={`/categorie/${cat.slug}`}>{cat.name}</Link>
           ))}
         </div>
@@ -21,6 +23,7 @@ export default function Footer() {
           <p className="footer-title">Compte</p>
           <Link href="/compte/connexion">Mon compte</Link>
           <Link href="/panier">Panier</Link>
+          <Link href="/politique-confidentialite">Politique de confidentialité</Link>
         </div>
       </div>
       <p className="footer-copy">© {new Date().getFullYear()} Bijoux . Tous droits réservés.</p>

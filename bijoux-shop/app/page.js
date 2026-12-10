@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { getProducts } from "@/lib/serverApi";
-import { CATEGORIES } from "@/lib/categories";
+import { getCategories, getProducts } from "@/lib/serverApi";
 import ProductCard from "@/components/ProductCard";
 
 const CATEGORY_IMAGES = {
@@ -12,7 +11,7 @@ const CATEGORY_IMAGES = {
 };
 
 export default async function HomePage() {
-  const products = await getProducts();
+  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   const featured = products.filter((p) => p.inStock).slice(0, 8);
 
   return (
@@ -35,11 +34,11 @@ export default async function HomePage() {
       <section className="section" id="categories">
         <div className="container">
           <h2 className="section-title">Nos univers</h2>
-          <p className="section-subtitle">Cinq catégories, une même exigence.</p>
+          <p className="section-subtitle">Une même exigence dans chaque univers.</p>
           <div className="cat-grid">
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <Link key={cat.slug} href={`/categorie/${cat.slug}`} className="cat-card">
-                <img src={CATEGORY_IMAGES[cat.slug]} alt={cat.name} />
+                <img src={CATEGORY_IMAGES[cat.slug] || "/images/collier01.jpg"} alt={cat.name} />
                 <div className="cat-card-overlay">
                   <p className="cat-card-name">{cat.name}</p>
                   <p className="cat-card-tagline">{cat.tagline}</p>

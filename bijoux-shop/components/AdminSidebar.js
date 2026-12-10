@@ -7,6 +7,7 @@ import LogoutButton from "./LogoutButton";
 const LINKS = [
   { href: "/admin", label: "Tableau de bord", exact: true },
   { href: "/admin/produits", label: "Produits" },
+  { href: "/admin/categories", label: "Catégories" },
   { href: "/admin/clients", label: "Clients" },
   { href: "/admin/commandes", label: "Commandes" },
 ];

@@ -4,6 +4,7 @@ import { pool } from "../db/pool.js";
 import { signToken, COOKIE_NAME, cookieOptions } from "../utils/jwt.js";
 
 const router = Router();
+const PRIVACY_POLICY_VERSION = "2026-12-08";
 
 // ---- Admin ----
 router.post("/admin/login", async (req, res) => {
@@ -22,9 +23,12 @@ router.post("/admin/login", async (req, res) => {
 
 // ---- Client ----
 router.post("/client/register", async (req, res) => {
-  const { name, email, password, phone } = req.body;
+  const { name, email, password, phone, privacyAccepted } = req.body;
   if (!name || !email || !password || typeof phone !== "string" || !phone.trim()) {
     return res.status(400).json({ error: "Tous les champs sont requis." });
+  }
+  if (privacyAccepted !== true) {
+    return res.status(400).json({ error: "Veuillez lire et accepter la politique de confidentialité." });
   }
   if (!/^[0-9]{9}$/.test(phone.trim())) {
     return res.status(400).json({ error: "Le numéro de téléphone doit contenir exactement 9 chiffres." });
@@ -40,9 +44,10 @@ router.post("/client/register", async (req, res) => {
 
   const passwordHash = await bcrypt.hash(password, 10);
   const { rows } = await pool.query(
-    `INSERT INTO clients (name, email, password_hash, phone) VALUES ($1, $2, $3, $4)
+    `INSERT INTO clients (name, email, password_hash, phone, privacy_accepted_at, privacy_policy_version)
+     VALUES ($1, $2, $3, $4, now(), $5)
      RETURNING id, name, email, phone, created_at`,
-    [name, email, passwordHash, phone.trim()]
+    [name, email, passwordHash, phone.trim(), PRIVACY_POLICY_VERSION]
   );
   const client = rows[0];
 
