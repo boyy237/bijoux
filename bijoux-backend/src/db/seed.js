@@ -108,13 +108,16 @@ async function seed() {
 
     // Admin
     const adminEmail = process.env.ADMIN_EMAIL || "dubois@bijoux.com";
-    const adminPassword = process.env.ADMIN_PASSWORD || "dubois237";
-    const adminHash = await bcrypt.hash(adminPassword, 10);
-    await client.query(
-      `INSERT INTO admins (email, password_hash) VALUES ($1, $2)
-       ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash`,
-      [adminEmail, adminHash]
-    );
+    const existingAdmin = await client.query("SELECT 1 FROM admins WHERE email = $1", [adminEmail]);
+    if (existingAdmin.rowCount === 0) {
+      const adminPassword = process.env.ADMIN_PASSWORD;
+      if (!adminPassword) throw new Error("ADMIN_PASSWORD doit être défini pour créer l'admin.");
+      const adminHash = await bcrypt.hash(adminPassword, 10);
+      await client.query("INSERT INTO admins (email, password_hash) VALUES ($1, $2)", [adminEmail, adminHash]);
+      console.log("✓ Admin créé.");
+    } else {
+      console.log("→ Admin déjà présent, mot de passe non modifié.");
+    }
 
     // Catégories + sous-catégories
     const subcategoryIds = {}; // "cat-slug:sub-slug" -> id
@@ -173,7 +176,6 @@ async function seed() {
 
     await client.query("COMMIT");
     console.log("✓ Seed terminé : catégories, zones de livraison, admin et produits prêts.");
-    console.log(`  Admin : ${adminEmail} / ${adminPassword}`);
   } catch (err) {
     await client.query("ROLLBACK");
     throw err;
