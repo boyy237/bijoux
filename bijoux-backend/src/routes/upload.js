@@ -16,7 +16,11 @@ const upload = multer({
 router.post("/", requireAdmin, upload.single("file"), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "Aucun fichier reçu." });
 
-  if (!process.env.CLOUDINARY_CLOUD_NAME) {
+  if (
+    !process.env.CLOUDINARY_CLOUD_NAME ||
+    !process.env.CLOUDINARY_API_KEY ||
+    !process.env.CLOUDINARY_API_SECRET
+  ) {
     return res.status(500).json({
       error: "Cloudinary n'est pas configuré. Renseigne CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY et CLOUDINARY_API_SECRET dans .env.",
     });
@@ -26,7 +30,10 @@ router.post("/", requireAdmin, upload.single("file"), async (req, res) => {
     const result = await uploadImageBuffer(req.file.buffer);
     res.status(201).json({ url: result.secure_url });
   } catch (err) {
-    res.status(500).json({ error: "Échec de l'import de l'image." });
+    console.error("Échec de l'upload Cloudinary :", err.message);
+    res.status(502).json({
+      error: "Cloudinary a refusé l'image. Vérifie les identifiants Cloudinary et les journaux du backend.",
+    });
   }
 });
 
