@@ -51,11 +51,15 @@ router.get("/", async (req, res, next) => {
 router.post("/", requireAdmin, async (req, res, next) => {
   const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
   const tagline = typeof req.body?.tagline === "string" ? req.body.tagline.trim() : "";
+  const image = typeof req.body?.image === "string" ? req.body.image.trim() : "";
   const slug = slugify(name);
   const subcategoryNames = req.body?.subcategories ?? ["Général"];
 
   if (!name || !slug) {
     return res.status(400).json({ error: "Le nom de la catégorie est obligatoire." });
+  }
+  if (!image) {
+    return res.status(400).json({ error: "Importez une image de couverture pour la catégorie." });
   }
   if (name.length > 100 || tagline.length > 200) {
     return res.status(400).json({ error: "Le nom ou la description est trop long." });
@@ -87,8 +91,8 @@ router.post("/", requireAdmin, async (req, res, next) => {
     await client.query("BEGIN");
     transactionOpen = true;
     const { rows } = await client.query(
-      "INSERT INTO categories (slug, name, tagline) VALUES ($1, $2, $3) RETURNING *",
-      [slug, name, tagline]
+      "INSERT INTO categories (slug, name, tagline, image) VALUES ($1, $2, $3, $4) RETURNING *",
+      [slug, name, tagline, image]
     );
     const category = rows[0];
     const subcategories = [];
@@ -119,6 +123,24 @@ router.post("/", requireAdmin, async (req, res, next) => {
     return next(error);
   } finally {
     client?.release();
+  }
+});
+
+router.put("/:slug", requireAdmin, async (req, res, next) => {
+  const image = typeof req.body?.image === "string" ? req.body.image.trim() : "";
+  if (!image) {
+    return res.status(400).json({ error: "Importez une image de couverture valide." });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      "UPDATE categories SET image = $1 WHERE slug = $2 RETURNING *",
+      [image, req.params.slug]
+    );
+    if (!rows[0]) return res.status(404).json({ error: "Catégorie introuvable." });
+    res.json({ category: rows[0] });
+  } catch (error) {
+    next(error);
   }
 });
 

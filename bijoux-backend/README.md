@@ -84,7 +84,8 @@ POST   /api/auth/logout
 GET    /api/auth/session
 
 GET    /api/categories
-POST   /api/categories            (admin : crée une catégorie avec ses sous-catégories)
+POST   /api/categories            (admin : { name, tagline, image, subcategories } ; image = URL Cloudinary)
+PUT    /api/categories/:slug     (admin : { image } ; remplace l’image de couverture)
 DELETE /api/categories/:slug      (admin : supprime aussi les produits de la catégorie)
 DELETE /api/categories/:categorySlug/subcategories/:subcategorySlug
                                   (admin : supprime la sous-catégorie et ses produits ; une catégorie doit en garder une)

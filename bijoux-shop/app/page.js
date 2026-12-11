@@ -4,7 +4,7 @@ import ProductCard from "@/components/ProductCard";
 
 const CATEGORY_IMAGES = {
   bijoux: "/images/collier01.jpg",
-  habits: "/images/ensemble01.jpg",
+  habits: "/images/tisht4.jpg",
   sacs: "/images/sac02.jpg",
   montres: "/images/montre05.jpg",
   accessoires: "/images/8b337ef6234f2568f67ef2c0bd39a1a0.jpg",
@@ -38,7 +38,10 @@ export default async function HomePage() {
           <div className="cat-grid">
             {categories.map((cat) => (
               <Link key={cat.slug} href={`/categorie/${cat.slug}`} className="cat-card">
-                <img src={CATEGORY_IMAGES[cat.slug] || "/images/collier01.jpg"} alt={cat.name} />
+                <img
+                  src={cat.image || CATEGORY_IMAGES[cat.slug] || "/images/collier01.jpg"}
+                  alt={cat.name}
+                />
                 <div className="cat-card-overlay">
                   <p className="cat-card-name">{cat.name}</p>
                   <p className="cat-card-tagline">{cat.tagline}</p>

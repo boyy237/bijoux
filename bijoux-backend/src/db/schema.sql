@@ -25,8 +25,11 @@ CREATE TABLE IF NOT EXISTS categories (
   id SERIAL PRIMARY KEY,
   slug TEXT UNIQUE NOT NULL,
   name TEXT NOT NULL,
-  tagline TEXT
+  tagline TEXT,
+  image TEXT
 );
+
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS image TEXT;
 
 CREATE TABLE IF NOT EXISTS site_visitors (
   visitor_hash CHAR(64) PRIMARY KEY,

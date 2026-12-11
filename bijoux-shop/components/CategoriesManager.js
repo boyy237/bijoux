@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function CategoriesManager({ initialCategories }) {
@@ -8,13 +8,51 @@ export default function CategoriesManager({ initialCategories }) {
   const [categories, setCategories] = useState(initialCategories);
   const [name, setName] = useState("");
   const [tagline, setTagline] = useState("");
+  const [image, setImage] = useState("");
+  const [imagePreview, setImagePreview] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [subcategoryNames, setSubcategoryNames] = useState(["Général"]);
   const [saving, setSaving] = useState(false);
+  const [updatingImageSlug, setUpdatingImageSlug] = useState("");
   const [deletingSubcategory, setDeletingSubcategory] = useState("");
   const [error, setError] = useState("");
 
+  useEffect(
+    () => () => {
+      if (imagePreview.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
+    },
+    [imagePreview]
+  );
+
+  async function handleImageChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setError("");
+    setImage("");
+    setImagePreview(URL.createObjectURL(file));
+    setUploadingImage(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch("/api/upload", { method: "POST", body });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Impossible d'importer l'image.");
+      setImage(data.url);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setUploadingImage(false);
+      event.target.value = "";
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!image) {
+      setError("Importez une image de couverture avant de créer la catégorie.");
+      return;
+    }
     setSaving(true);
     setError("");
 
@@ -22,7 +60,7 @@ export default function CategoriesManager({ initialCategories }) {
       const response = await fetch("/api/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, tagline, subcategories: subcategoryNames }),
+        body: JSON.stringify({ name, tagline, image, subcategories: subcategoryNames }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Impossible d'ajouter la catégorie.");
@@ -30,12 +68,52 @@ export default function CategoriesManager({ initialCategories }) {
       setCategories((current) => [...current, data.category]);
       setName("");
       setTagline("");
+      setImage("");
+      setImagePreview("");
       setSubcategoryNames(["Général"]);
       router.refresh();
     } catch (requestError) {
       setError(requestError.message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleCategoryImageChange(event, category) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const input = event.currentTarget;
+    setError("");
+    setUpdatingImageSlug(category.slug);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const uploadResponse = await fetch("/api/upload", { method: "POST", body });
+      const uploadData = await uploadResponse.json();
+      if (!uploadResponse.ok) {
+        throw new Error(uploadData.error || "Impossible d'importer l'image.");
+      }
+
+      const response = await fetch(`/api/categories/${encodeURIComponent(category.slug)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: uploadData.url }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Impossible de modifier l'image de la catégorie.");
+      }
+
+      setCategories((current) =>
+        current.map((item) => item.slug === category.slug ? { ...item, ...data.category } : item)
+      );
+      router.refresh();
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setUpdatingImageSlug("");
+      input.value = "";
     }
   }
 
@@ -133,6 +211,25 @@ export default function CategoriesManager({ initialCategories }) {
             onChange={(event) => setTagline(event.target.value)}
           />
         </div>
+        <div className="field">
+          <label htmlFor="category-image">Image de couverture *</label>
+          <label className="image-upload" htmlFor="category-image">
+            {imagePreview ? (
+              <img src={imagePreview} alt="Aperçu de l’image de couverture" />
+            ) : (
+              <span>Importer l’image de l’univers</span>
+            )}
+          </label>
+          <input
+            id="category-image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            onChange={handleImageChange}
+            disabled={saving || uploadingImage}
+            hidden
+          />
+          {uploadingImage && <p className="hint">Import de l’image en cours...</p>}
+        </div>
         <div className="subcategories-fields">
           <label>Sous-catégories</label>
           {subcategoryNames.map((subcategoryName, index) => (
@@ -166,7 +263,7 @@ export default function CategoriesManager({ initialCategories }) {
           </button>
         </div>
         <p className="hint">Chaque catégorie doit garder au moins une sous-catégorie.</p>
-        <button className="btn btn-primary" type="submit" disabled={saving}>
+        <button className="btn btn-primary" type="submit" disabled={saving || uploadingImage}>
           {saving ? "Ajout..." : "Ajouter la catégorie"}
         </button>
       </form>
@@ -181,6 +278,25 @@ export default function CategoriesManager({ initialCategories }) {
           {categories.map((category) => (
             <article className="card category-card" key={category.slug}>
               <div>
+                <div className="category-image-edit">
+                  {category.image && <img src={category.image} alt="" />}
+                  <label
+                    className="btn btn-outline btn-sm"
+                    htmlFor={`category-image-${category.slug}`}
+                  >
+                    {updatingImageSlug === category.slug
+                      ? "Import en cours..."
+                      : category.image ? "Modifier l’image" : "Ajouter une image"}
+                  </label>
+                  <input
+                    id={`category-image-${category.slug}`}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={(event) => handleCategoryImageChange(event, category)}
+                    disabled={Boolean(updatingImageSlug)}
+                    hidden
+                  />
+                </div>
                 <h3>{category.name}</h3>
                 {category.tagline && <p className="tagline">{category.tagline}</p>}
                 <p className="meta">
@@ -226,6 +342,14 @@ export default function CategoriesManager({ initialCategories }) {
         .category-form { padding: 24px; margin-bottom: 32px; }
         .category-form h2, .list-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 18px; }
         .category-form .field { margin-bottom: 16px; }
+        .image-upload {
+          display: flex; align-items: center; justify-content: center;
+          width: 100%; height: 180px; margin-top: 8px; overflow: hidden;
+          border: 2px dashed var(--border); border-radius: var(--radius);
+          background: #faf9f6; color: var(--muted); cursor: pointer;
+          font-size: 0.9rem; font-weight: 600;
+        }
+        .image-upload img { width: 100%; height: 100%; object-fit: cover; }
         .hint, .meta { color: var(--muted); font-size: 0.82rem; margin-bottom: 16px; }
         .subcategories-fields { margin-bottom: 12px; }
         .subcategories-fields > label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; }
@@ -235,6 +359,8 @@ export default function CategoriesManager({ initialCategories }) {
         .category-list { display: grid; gap: 12px; }
         .category-card { padding: 18px 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
         .category-card h3 { font-weight: 700; }
+        .category-image-edit { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .category-image-edit img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; }
         .tagline { color: var(--muted); font-size: 0.88rem; margin-top: 3px; }
         .meta { margin: 8px 0 0; }
         .subcategory-list { list-style: none; margin-top: 12px; }

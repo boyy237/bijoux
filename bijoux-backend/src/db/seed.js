@@ -58,17 +58,17 @@ const CATEGORIES = [
 // Modifiable ensuite via l'API /api/admin/shipping-zones.
 const SHIPPING_ZONES = [
   { city: "Yaoundé", distance_km: 0 },
-  { city: "Douala", distance_km: 250 },
-  { city: "Bafoussam", distance_km: 290 },
-  { city: "Bamenda", distance_km: 366 },
-  { city: "Buea", distance_km: 280 },
-  { city: "Limbe", distance_km: 300 },
-  { city: "Kribi", distance_km: 150 },
+  { city: "Douala", distance_km: 200 },
+  { city: "Bafoussam", distance_km: 240 },
+  { city: "Bamenda", distance_km: 316 },
+  { city: "Buea", distance_km: 230 },
+  { city: "Limbe", distance_km: 250 },
+  { city: "Kribi", distance_km: 100 },
   { city: "Ebolowa", distance_km: 90 },
-  { city: "Bertoua", distance_km: 340 },
-  { city: "Ngaoundéré", distance_km: 620 },
-  { city: "Garoua", distance_km: 850 },
-  { city: "Maroua", distance_km: 950 },
+  { city: "Bertoua", distance_km: 300 },
+  { city: "Ngaoundéré", distance_km: 520 },
+  { city: "Garoua", distance_km: 650 },
+  { city: "Maroua", distance_km: 750 },
 ];
 
 const PRODUCTS = [
